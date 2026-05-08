@@ -15,4 +15,6 @@ public interface TransactionRepository {
 
     Optional<Transaction> findFirst();
 
+    void save(Transaction transaction);
+
 }
