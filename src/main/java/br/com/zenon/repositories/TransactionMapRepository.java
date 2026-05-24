@@ -34,7 +34,7 @@ public class TransactionMapRepository implements TransactionRepository {
         if (transaction == null) {
             return;
         }
-        this.transactions.put(transaction.origin().name(), transaction);
+        this.transactions.putIfAbsent(transaction.origin().name(), transaction);
     }
 
     @Override
