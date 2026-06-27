@@ -13,7 +13,7 @@ public class MySQLDatabaseFactory {
     private static final String DATABASE = "zenon_db";
     private static final String USERNAME = "root";
     private static final String PASSWORD = "test@123";
-    private static final String JDBC_URL_TEMPLATE = "jdbc:mysql://%s:%d/%s";
+    private static final String JDBC_URL_TEMPLATE = "jdbc:mysql://%s:%d/%s?rewriteBatchedStatements=true";
 
     private final Connection connection;
 
