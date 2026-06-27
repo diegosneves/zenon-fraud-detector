@@ -17,4 +17,6 @@ public interface TransactionRepository {
 
     void save(Transaction transaction);
 
+    void saveAll(List<Transaction> transactions);
+
 }

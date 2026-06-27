@@ -28,6 +28,14 @@ public class TransactionListRepository implements TransactionRepository {
     }
 
     @Override
+    public void saveAll(final List<Transaction> transactions) {
+        if (transactions == null || transactions.isEmpty()) {
+            return;
+        }
+        this.transactions.addAll(transactions);
+    }
+
+    @Override
     public Optional<Transaction> findByNameOrig(final String nameOrig) {
         return this.transactions.stream()
                 .filter(transaction -> transaction.origin().name().equals(nameOrig))

@@ -1,13 +1,16 @@
 package br.com.zenon;
 
+import br.com.zenon.configs.MySQLDatabaseFactory;
 import br.com.zenon.enums.LocaleType;
 import br.com.zenon.exceptions.DatabaseConstraintsException;
+import br.com.zenon.fraud.EfficientTransactionIngestor;
 import br.com.zenon.fraud.TransactionIngestor;
 import br.com.zenon.repositories.TransactionMySQLRepository;
 import br.com.zenon.repositories.TransactionRepository;
 import br.com.zenon.validations.handlers.NotificationHandler;
 import br.com.zenon.validations.handlers.ValidationHandler;
 
+import java.sql.Connection;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -26,14 +29,16 @@ public class DBMain {
         );
         ValidationHandler notificationProcessor = NotificationHandler.create();
 
-        try {
-            TransactionRepository repository = new TransactionMySQLRepository();
+        try (Connection connection = MySQLDatabaseFactory.getInstance().getConnection()){
+            TransactionRepository repository = new TransactionMySQLRepository(connection);
             String nameOrig = "C1231006815";
             Long ini, fim;
             ini = System.nanoTime();
 
-            final var ingestor = TransactionIngestor.create(notificationProcessor, fileMap.get(1), listSize);
-            ingestor.getTransactions().forEach(repository::save);
+            EfficientTransactionIngestor.create(notificationProcessor, fileMap.get(1), listSize, repository::save);
+//            repository.saveAll(ingestor.getTransactions());
+//            ingestor.getTransactions()
+//                .forEach(repository::save);
 
             repository.findByNameOrig(nameOrig).ifPresentOrElse(
                     IO::println,
@@ -47,6 +52,7 @@ public class DBMain {
             IO.println("Tempo de execução: " + (fim - ini) / 1_000_000_000.0 + " seg");
             IO.println("Tempo de execução: " + (fim - ini) / 1_000_000_000_000.0 + " min");
 
+
         } catch (DatabaseConstraintsException e) {
             if (notificationProcessor.hasErrors()) {
                 IO.println("[ERRO] Erros de validação encontrados durante a execução:");
@@ -54,6 +60,9 @@ public class DBMain {
             }
             IO.println("[ERRO] Falha durante a execução: " + e.getMessage());
             e.getErrors().forEach(IO::println);
+            e.printStackTrace();
+        } catch (Exception e) {
+            IO.println("[ERRO] Falha inesperada durante a execução: " + e.getMessage());
             e.printStackTrace();
         }
     }

@@ -38,6 +38,14 @@ public class TransactionMapRepository implements TransactionRepository {
     }
 
     @Override
+    public void saveAll(final List<Transaction> transactions) {
+        if (transactions == null || transactions.isEmpty()) {
+            return;
+        }
+        transactions.forEach(this::save);
+    }
+
+    @Override
     public Optional<Transaction> findByNameOrig(final String nameOrig) {
         return Optional.ofNullable(transactions.get(nameOrig));
     }
